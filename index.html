@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SkillAsset · 投资人路演</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Space Grotesk','Noto Sans SC','system-ui','sans-serif']},colors:{paper:'#FBFAF7',ink:'#141318',muted:'#6B675F',coral:{DEFAULT:'#FF5A3C',600:'#F0421F',50:'#FFEDE8'}},borderRadius:{'4xl':'1.75rem'}}}};</script>
+<style>
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#FBFAF7;-webkit-font-smoothing:antialiased}
+  .tnum{font-variant-numeric:tabular-nums}
+  .vslide{position:relative;width:100%;background:#FBFAF7;color:#141318;display:flex;flex-direction:column;
+    padding:clamp(40px,5vw,92px) clamp(22px,5vw,80px);border-bottom:1px solid rgba(20,19,24,.06)}
+  .vslide.dark{background:#141318;color:#FBFAF7;border-bottom-color:rgba(255,255,255,.06)}
+  .vwrap{position:relative;width:100%;max-width:1160px;margin:0 auto;display:flex;flex-direction:column;min-height:64vh}
+  @media (max-width:760px){ .vwrap [class*="grid-cols-"]{grid-template-columns:1fr!important} .vwrap{min-height:auto} }
+  .grain::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.045;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .kicker{font-size:clamp(11px,1vw,14px);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#FF5A3C}
+  h1.t{font-size:clamp(30px,4.4vw,64px);font-weight:700;line-height:1.04;letter-spacing:-.02em}
+  h2.t{font-size:clamp(24px,3.2vw,46px);font-weight:700;line-height:1.08;letter-spacing:-.01em}
+  .lead{font-size:clamp(15px,1.5vw,21px);line-height:1.55;color:#6B675F}
+  .stat{font-size:clamp(28px,3.6vw,52px);font-weight:700;line-height:1;letter-spacing:-.02em}
+  .card{background:#fff;border:1px solid rgba(20,19,24,.10);border-radius:18px}
+  .dark .card{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
+  .chip{display:inline-flex;align-items:center;gap:.4em;border-radius:999px;padding:.28em .7em;font-size:clamp(11px,.95vw,13px);font-weight:600}
+  /* nav + chrome */
+  #prog{position:fixed;top:0;left:0;height:3px;background:#FF5A3C;width:0;z-index:50}
+  #toggle{position:fixed;right:16px;bottom:16px;z-index:50;background:#141318;color:#FBFAF7;border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:9px 16px;font:600 13px 'Space Grotesk',sans-serif;cursor:pointer;box-shadow:0 12px 30px -10px rgba(0,0,0,.45)}
+  #toggle:hover{background:#000}
+  .vnotes{margin:clamp(20px,3vw,34px) auto 0;max-width:1160px;width:100%;border-left:3px solid #FF5A3C;background:rgba(20,19,24,.04);border-radius:0 12px 12px 0;padding:14px 18px;font-size:clamp(13px,1.15vw,15.5px);line-height:1.7;color:#3a3833}
+  .vslide.dark .vnotes{background:rgba(255,255,255,.05);color:#cfcabf}
+  .vnotes b{color:#F0421F}
+  .vslide.dark .vnotes b{color:#FF7d63}
+  .vnotes-h{font:700 11px 'Space Grotesk',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#FF5A3C;margin-bottom:7px}
+  body.hide-notes .vnotes{display:none}
+  .num-pill{position:absolute;top:0;right:0;font-family:'Space Grotesk';font-size:13px;font-weight:600;color:rgba(20,19,24,.35)}
+  .dark .num-pill{color:rgba(255,255,255,.4)}
+  ul.dl>li{position:relative;padding-left:1.4em;margin-bottom:.55em}
+  ul.dl>li::before{content:"";position:absolute;left:0;top:.62em;width:.5em;height:.5em;border-radius:2px;background:#FF5A3C}
+  @media print{ #prog,#toggle{display:none} body.hide-notes .vnotes{display:block} .vslide{min-height:auto;page-break-inside:avoid} }
+</style>
+</head>
+<body class="font-sans">
+
+<div id="prog"></div>
+<div id="page"><!-- sections injected --></div>
+<button id="toggle" onclick="document.body.classList.toggle('hide-notes')">显示 / 隐藏讲稿</button>
+
+<script>
+const LOGO = '<svg viewBox="0 0 36 36" class="h-9 w-9"><rect x="2.5" y="2.5" width="31" height="31" rx="9" fill="currentColor"/><path d="M18 8.5 L26.5 13.4 L26.5 22.6 L18 27.5 L9.5 22.6 L9.5 13.4 Z" fill="none" stroke="#FF5A3C" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 13.4 L18 18.3 L26.5 13.4 M18 18.3 L18 27.5" fill="none" stroke="#FF5A3C" stroke-width="1.8" stroke-linejoin="round" opacity=".55"/><circle cx="18" cy="12.4" r="1.6" fill="#FF5A3C"/></svg>';
+
+/* Each slide: { cls, html, notes } */
+const S = [];
+
+// 1 — COVER
+S.push({cls:'dark grain', html:`
+  <div class="flex items-center gap-3 text-paper">${LOGO}<span class="text-[20px] font-bold tracking-tight">SkillAsset</span></div>
+  <div class="flex flex-1 flex-col justify-center">
+    <div class="kicker mb-4">HTX / TRON Hackathon · 投资人路演</div>
+    <h1 class="t max-w-[16ch]">把每个 AI 能力,变成<span class="text-coral">可交易、不可白嫖</span>的资产。</h1>
+    <p class="lead mt-6 max-w-[44ch] text-paper/70">可交易的<b class="text-paper">保密 AI Skill 市场</b> —— 跑在 TRON,用 HTX 计价,按调用付 USDT。</p>
+  </div>
+  <div class="flex items-center gap-2 text-paper/55 text-[13px]">
+    <span class="chip bg-coral/15 text-coral">pump.fun × 保密 GPT-Store</span>
+    <span class="chip bg-white/5 text-paper/60">on TRON</span>
+  </div>`,
+  notes:`开场钩子。<b>慢、稳、自信</b>。"今天 AI 时代,真正值钱的是 prompt、是工作流、是 skill —— 但它有两个要命的问题:一,创作者几乎赚不到钱;二,内容只要一跑给用户,IP 当场归零。SkillAsset 用一句话解决:<b>把每个 AI skill 变成一枚可交易的代币,内容永远锁在服务端黑盒里。pump.fun 的流动性,加上保密 GPT-Store 的内容,跑在 USDT 真正流动的 TRON 上。</b>" 停顿,进下一页。`});
+
+// 1b — THESIS (private knowledge → yield-bearing asset)
+S.push({cls:'dark grain', html:`
+  <div class="kicker">我们押注的大趋势</div>
+  <h2 class="t mt-3 text-paper max-w-[20ch]">公共知识正在贬值。<br><span class="text-coral">私人知识</span>,才是真正的财富。</h2>
+  <div class="mt-8 grid flex-1 grid-cols-2 gap-6">
+    <div class="card p-7 flex flex-col">
+      <div class="flex items-center gap-2 mb-3"><span class="text-[26px] leading-none text-paper/40">↓</span><span class="text-[13px] font-bold text-paper/55">公共知识 · 趋近免费</span></div>
+      <div class="text-[clamp(15px,1.5vw,21px)] font-semibold text-paper mb-2">AI 把它压到了地板价</div>
+      <ul class="dl text-[clamp(13px,1.25vw,16px)] leading-relaxed text-paper/75">
+        <li>能搜到的、模型训练过的,一句话就问出来</li>
+        <li>边际成本趋近于零 —— 不再稀缺,也不再值钱</li>
+      </ul>
+    </div>
+    <div class="card p-7 flex flex-col" style="border-color:rgba(255,90,60,.45)">
+      <div class="flex items-center gap-2 mb-3"><span class="text-[26px] leading-none text-coral">↑</span><span class="text-[13px] font-bold text-coral">私人知识 · 越来越稀缺</span></div>
+      <div class="text-[clamp(15px,1.5vw,21px)] font-semibold text-paper mb-2">独门方法 · 行业 know-how · 提炼出的判断</div>
+      <ul class="dl text-[clamp(13px,1.25vw,16px)] leading-relaxed text-paper/85">
+        <li>没公开、模型学不到 —— 公共知识越廉价,它越值钱</li>
+        <li>但今天它只能烂在脑子里,或一交付就被抄走</li>
+      </ul>
+    </div>
+  </div>
+  <div class="mt-6 card p-6" style="background:rgba(255,90,60,.1);border-color:rgba(255,90,60,.4)">
+    <div class="text-[clamp(15px,1.6vw,22px)] font-semibold text-paper">SkillAsset 的主航道 —— 把你的<b class="text-coral">私人知识</b>封装成保密 skill,变成一份<b class="text-coral">持续生息的资产</b>。</div>
+    <div class="lead mt-2 text-paper/65 text-[clamp(13px,1.2vw,16px)]">不下发、不可抄;每一次被调用、被交易,都替你<b class="text-paper">持续产生收入</b> —— 知识第一次像房产一样"出租生息",而不是一次性卖断。</div>
+  </div>`,
+  notes:`这是全场的<b>价值主张 / 北极星</b>,紧接封面、定调整场。三段式:① "AI 时代有个反直觉的事实 —— <b>公共知识正在变得廉价</b>。凡是能搜到、模型训练过的,边际成本趋近于零,不再值钱。" ② "<b>真正升值的是私人知识</b> —— 你的独门方法、行业 know-how、踩坑提炼出的判断;公共知识越便宜,它越稀缺。但今天它要么烂在脑子里,要么一交付就被抄走。" ③ 落到产品:"<b>SkillAsset 做的就是把私人知识变成生息资产</b> —— 封装成保密 skill,不下发不可抄,每次被调用、被交易都替创作者持续产生收入。知识第一次能像房产一样'出租生息',而不是一次性卖断。" 收口:"<b>公共知识廉价化,是我们最大的顺风。</b>"`});
+
+// 2 — PROBLEM
+S.push({cls:'', html:`
+  <div class="kicker">AI Skill 的现状</div>
+  <h2 class="t mt-3 max-w-[22ch]">创作者无法挣钱 —— 两条路,都走不通。</h2>
+  <p class="lead mt-3 max-w-[48ch]">今天把一身专业能力做成 skill,只有两个选择,而它们都是死路:</p>
+  <div class="mt-7 grid flex-1 grid-cols-2 gap-6">
+    <div class="card p-7 flex flex-col">
+      <div class="chip bg-ink/5 text-ink self-start mb-3">路 ① 免费 / 开源</div>
+      <div class="text-[clamp(15px,1.5vw,21px)] font-semibold mb-2">= 0 收入,为爱发电</div>
+      <ul class="dl text-[clamp(13px,1.28vw,16.5px)] leading-relaxed">
+        <li>把好东西白送出去,拿不到一分钱。</li>
+        <li>GPT Store:>300 万个 GPT,变现 ~<b>$0.03/对话</b>、不透明、多数人 <b>$100–500/月</b> 封顶,还限美国 —— 约等于白干。</li>
+      </ul>
+    </div>
+    <div class="card p-7 flex flex-col">
+      <div class="chip bg-coral-50 text-coral self-start mb-3">路 ② 收费交付</div>
+      <div class="text-[clamp(15px,1.5vw,21px)] font-semibold mb-2">= 内容被盗取,抄完即走</div>
+      <ul class="dl text-[clamp(13px,1.28vw,16.5px)] leading-relaxed">
+        <li>skill = 提示词 / 工作流,一旦"发给用户跑",<b>IP 当场归零</b>。</li>
+        <li>提示词泄露是真实攻击:<b>PLeak(ACM CCS 2024)</b> 能系统性套出线上应用的隐藏提示词,前沿模型也照样被套 —— 收了费照样被白嫖。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="mt-5 card p-5"><div class="text-[clamp(13px,1.2vw,16px)]">结果:<b class="text-ink">海量 AI 能力供给,却没人能体面变现。</b> SkillAsset 给第三条路 —— <b class="text-coral">保密 + 可交易</b>。</div></div>`,
+  notes:`这页讲<b>创作者的两难</b>,比"两道裂缝"更狠、更好记。开口:"今天你把一身本事做成 skill,只有两条路,而且都是死路。" <b>左边</b>:免费/开源 = 一分钱拿不到,GPT Store 三百万个 GPT、分成低到 3 美分一次对话,基本白干。<b>右边</b>:收费 = 内容是明文,用户一跑就能套走(PLeak,2024 顶会 CCS,真实攻击),<b>收了钱照样被白嫖</b>。收口:"所以现状是 —— <b>能力供给海量,却没人能体面变现。我们给第三条路:保密 + 可交易。</b>" 这条"第三条路"正好引出后面的护城河。`});
+
+// 3 — WHY NOW
+S.push({cls:'dark', html:`
+  <div class="kicker">Why now</div>
+  <h2 class="t mt-3 text-paper max-w-[22ch]">四条线,正好在 2025–2026 交汇。</h2>
+  <div class="mt-8 grid flex-1 grid-cols-2 gap-5 content-stretch">
+    ${[['AI 能力进入爆发前夕','各行业的人把本事提炼成 <b>skill / agent</b> —— GitHub 近一年新增 <b>~69 万</b>个生成式 AI 仓库(+178% YoY · Octoverse 2025);AI agents 市场 ~$7.8B → ~<b>$52B</b>(2030,46% CAGR)。'],
+       ['Launchpad 验证了"自动发币"机制','2025 每天约 <b>7.2 万</b> meme 币被发;pump.fun 累计手续费 <b>$800M+</b>。机制成立,且已有差异化空位。'],
+       ['保密黑盒已可落地','把 skill 内容锁在服务端、<b>只放结果出来</b> —— 我们的「加密入库 + 黑盒执行 + 守卫防泄露」现已实现;更强的 <b>TEE 机密计算</b>(NVIDIA H100/H200,95–99% 性能)也成熟,可再升一档。'],
+       ['USDT 真实结算在 TRON','2025 约 <b>$7.9 万亿</b> USDT 转账、<b>~75%</b> 在 TRON,费用低且可预测 —— 按次微支付唯一能跑的地方。']
+      ].map((x,i)=>`<div class="card p-6 flex flex-col"><div class="text-coral text-[13px] font-bold mb-1">0${i+1}</div><div class="text-[clamp(15px,1.45vw,20px)] font-semibold leading-snug">${x[0]}</div><div class="lead mt-2 text-paper/60 text-[clamp(13px,1.15vw,16px)]">${x[1]}</div></div>`).join('')}
+  </div>`,
+  notes:`"为什么是现在"。四条独立的曲线<b>刚好交汇</b>:① AI agent 让能力变成可买卖的东西;② launchpad(pump.fun 八亿手续费)证明自动发币能赚钱;③ 保密计算 2025 真能上线了;④ USDT 七成五在 TRON 流动。<b>任何一条单独都不够,四条凑齐才有 SkillAsset。</b>"这不是我们造出来的风口,是四个风口的交点。" 节奏快一点,这页是势能页。`});
+
+// 4 — SOLUTION ONE-LINER
+S.push({cls:'', html:`
+  <div class="flex flex-1 flex-col justify-center">
+    <div class="kicker">解决方案</div>
+    <h1 class="t mt-4 max-w-[18ch]">SkillAsset = <span class="text-coral">pump.fun</span> × <span class="text-coral">保密 GPT-Store</span>,跑在 TRON。</h1>
+    <p class="lead mt-7 max-w-[52ch]">上传一个 AI skill,平台<b class="text-ink">自动为它发一枚 HTX 计价的 meme 币</b>;买家<b class="text-ink">持币达门槛才能解锁</b>;skill 在<b class="text-ink">服务端黑盒</b>里运行(内容加密、永不下发);用户按 LLM 真实成本<b class="text-ink">用预付 USDT 付费</b>。</p>
+    <div class="mt-7 flex flex-wrap gap-2">
+      <span class="chip bg-coral-50 text-coral">创作者:把 IP 变成有流动性的资产</span>
+      <span class="chip bg-ink/5 text-ink">买家:像买币一样获得能力,且越早越便宜</span>
+      <span class="chip bg-ink/5 text-ink">平台:抽交易费 + 调用费</span>
+    </div>
+  </div>`,
+  notes:`一句话定位,要能让投资人复述给别人。"<b>pump.fun 乘以保密 GPT-Store,跑在 TRON。</b>" 然后把闭环用一口气说完:上传→自动发币→持币解锁→黑盒运行→USDT 计费。强调三方都赢:创作者把 IP 资产化、买家像投币一样下注早期能力、平台两头抽水。下一页给他们看这个闭环长什么样。`});
+
+// 5 — PRODUCT LOOP
+S.push({cls:'dark', html:`
+  <div class="kicker">产品闭环</div>
+  <h2 class="t mt-3 text-paper">五步,形成自我强化的飞轮。</h2>
+  <div class="mt-9 flex flex-1 items-center">
+    <div class="grid w-full grid-cols-5 gap-3">
+      ${[['上传 Skill','提示词 / 规则 / 工作流 / 代码,加密入库'],
+         ['自动发币','一枚 HTX 计价 meme 币 · supply² 联合曲线'],
+         ['持币解锁','余额达门槛 → 解锁该 skill(链上门禁)'],
+         ['黑盒调用','服务端运行,内容永不下发 + 守卫防泄露'],
+         ['USDT 计费','按 LLM 真实成本预付 USDT 扣费']
+        ].map((x,i)=>`<div class="card p-5 flex flex-col relative">
+          <div class="absolute -top-3 left-5 grid h-7 w-7 place-items-center rounded-full bg-coral text-white text-[13px] font-bold">${i+1}</div>
+          <div class="mt-3 text-[clamp(14px,1.35vw,19px)] font-semibold leading-tight text-paper">${x[0]}</div>
+          <div class="mt-2 text-[clamp(11px,1.05vw,14px)] leading-snug text-paper/55">${x[1]}</div>
+          ${i<4?'<div class="absolute -right-[10px] top-1/2 hidden -translate-y-1/2 text-coral text-xl md:block">→</div>':''}
+        </div>`).join('')}
+    </div>
+  </div>
+  <p class="lead text-paper/55 text-[clamp(13px,1.15vw,16px)]">飞轮:好 skill → 更多人持币解锁 → 币价/流动性上升 → 吸引更多创作者上传 → 更多好 skill。</p>`,
+  notes:`把闭环可视化。逐格点过去,重点在最后一句飞轮:<b>用得越多 → 币越值钱 → 创作者越想来 → skill 越多</b>。这是网络效应,也是估值故事的核心。点一句:"每一步都已经在我们的 demo 里真实跑通,等会儿给你们看。" 为第 9 页 demo 再埋一钩。`});
+
+// 6 — MOAT 1 BLACK BOX
+S.push({cls:'', html:`
+  <div class="num-pill">护城河 ①</div>
+  <div class="kicker">护城河 ① · 保密黑盒</div>
+  <h2 class="t mt-3 max-w-[22ch]">别人卖<span class="text-muted">菜谱</span>,我们卖<span class="text-coral">做好的菜</span>。</h2>
+  <p class="lead mt-3 max-w-[52ch]">同样一个"提示词 skill",经过我们的处理,从"一跑就被套走"变成"只能用、拿不走"。</p>
+  <div class="mt-6 grid grid-cols-2 gap-6">
+    <div class="card p-6 flex flex-col" style="border-style:dashed">
+      <div class="chip bg-ink/5 text-muted self-start mb-3">加保密前 · 竞品的做法</div>
+      <div class="text-[clamp(15px,1.5vw,20px)] font-semibold">提示词<b>明文交付</b>给用户</div>
+      <ul class="dl mt-3 text-[clamp(12px,1.18vw,15px)] leading-relaxed text-muted">
+        <li>用户跑一次 / 一句越狱(PLeak)→ <b>内容被原样套走</b></li>
+        <li>IP 当场归零,创作者收一次钱就被永久白嫖</li>
+      </ul>
+      <div class="mt-auto pt-3 text-[13px] text-muted">= 卖菜谱,抄完即走</div>
+    </div>
+    <div class="card p-6 flex flex-col" style="border-color:rgba(255,90,60,.45);background:#FFF6F3">
+      <div class="chip bg-coral text-white self-start mb-3">加保密后 · SkillAsset</div>
+      <div class="text-[clamp(15px,1.5vw,20px)] font-semibold mb-3">四层把内容<b class="text-coral">永远锁在服务端</b></div>
+      <div class="grid grid-cols-2 gap-2 text-[clamp(11px,1.05vw,13.5px)]">
+        ${[['① 信封加密入库','AES-256-GCM,平台只存密文'],['② 链上持币门禁','读 balanceOf · fail-closed'],['③ 服务端黑盒执行','内容只进模型,永不下发'],['④ 守卫防泄露','canary+诱饵重生成,挡逐字']].map(x=>`<div class="rounded-lg bg-white border border-ink/10 px-3 py-2"><b>${x[0]}</b><br><span class="text-muted">${x[1]}</span></div>`).join('')}
+      </div>
+      <div class="mt-auto pt-3 text-[13px] text-coral font-semibold">= 卖做好的菜,买家只能用、拿不走</div>
+    </div>
+  </div>
+  <div class="mt-5 card p-6">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div class="text-[13px] font-bold text-coral">再上一档:把"提示词 skill"升级成"代码 skill"</div>
+      <div class="text-[12px] text-muted">保密分级 T1 → T2 → T3:越高越偷不走,也越值钱</div>
+    </div>
+    <div class="grid grid-cols-2 gap-5 text-[clamp(12px,1.2vw,15.5px)] leading-relaxed">
+      <div class="rounded-xl bg-ink/[.03] p-4"><b>T1 提示词 skill ·</b> 软保密<br><span class="text-muted">秘密"<b>就坐在模型上下文里</b>"。逐字泄露被守卫挡住,但<b>语义仍可能被套话</b>(prompt-extraction)。</span></div>
+      <div class="rounded-xl p-4" style="background:rgba(255,90,60,.08)"><b class="text-coral">T2 代码 skill ·</b> 结构性保密<br><span class="text-muted">公式 / 算法 / 编排<b>放进服务端代码,根本不进模型上下文</b> → 套话也套不出。再上可到 <b>T3 TEE 硬件黑盒</b>(H100/H200,95–99% 性能)。</span></div>
+    </div>
+  </div>`,
+  notes:`<b>全场最重要的一页,慢讲。</b> 先抛金句:"别人卖菜谱,我们卖做好的菜。" 然后讲<b>前后对比</b>:同样一个提示词 skill —— 竞品(PromptBase/GPT Store)明文交付,用户一跑或一句越狱(PLeak,CCS 2024)就把内容原样套走,IP 当场归零;我们用四层把内容永远锁在服务端(加密→门禁→黑盒→守卫),买家只见输入输出、拿不走。<br><br>下半页是<b>升级叙事,也是后面定价分层的伏笔</b>:提示词 skill 的秘密"坐在模型上下文里",属于软保密——逐字挡住了,但意思仍可能被套话;<b>一旦转成代码 skill,秘密(公式/算法/编排)放进服务端代码、根本不进模型,套话也套不出,是结构性保密</b>;再往上是 TEE 硬件黑盒。收口:"保密是结构性的、还能分级越做越强,不是'尽量别泄'。"`});
+
+// 6b — CONFIDENTIALITY DEEP DIVE (how we secure, by tier)
+S.push({cls:'dark', html:`
+  <div class="kicker">护城河 ① · 保密体系全景</div>
+  <h2 class="t mt-3 text-paper max-w-[26ch]">不是"尽量别泄" —— 四道关 + 可分级的保密。</h2>
+  <div class="mt-6 grid grid-cols-4 gap-3">
+    <div class="card p-4"><div class="text-coral font-bold text-[13px]">01 · 加密存储</div><div class="text-paper/70 text-[clamp(11px,1.02vw,13.5px)] mt-1.5 leading-relaxed">信封加密(AES-256-GCM,DEK+KEK);<b class="text-paper">库被拖走也解不开</b>,明文只在内存、不落盘不写日志。</div></div>
+    <div class="card p-4"><div class="text-coral font-bold text-[13px]">02 · 持币门禁</div><div class="text-paper/70 text-[clamp(11px,1.02vw,13.5px)] mt-1.5 leading-relaxed">balanceOf ≥ 门槛才放行;<b class="text-paper">没达门槛连"用"都进不来</b>。</div></div>
+    <div class="card p-4"><div class="text-coral font-bold text-[13px]">03 · 服务端黑盒</div><div class="text-paper/70 text-[clamp(11px,1.02vw,13.5px)] mt-1.5 leading-relaxed">内容<b class="text-paper">永不下发</b>、非流式(无中间态);买家只见输入 / 输出。</div></div>
+    <div class="card p-4" style="border-color:rgba(255,90,60,.4)"><div class="text-coral font-bold text-[13px]">04 · 出入口守卫</div><div class="text-paper/70 text-[clamp(11px,1.02vw,13.5px)] mt-1.5 leading-relaxed">消毒 + meta 指令 + <b class="text-paper">canary</b> + 逐字扫描 + 出口扫描;泄漏→重生成→decoy,<b class="text-paper">攻击照计费</b>。</div></div>
+  </div>
+  <div class="mt-5">
+    <div class="text-[13px] font-bold text-coral mb-2">按 skill 类型分级 —— 越往上越偷不走,也越值钱</div>
+    <div class="grid grid-cols-3 gap-3 text-[clamp(11px,1.05vw,14px)]">
+      <div class="card p-4">
+        <div class="flex items-center justify-between mb-1.5"><b class="text-paper">T1 提示词</b><span class="chip" style="background:#E6F4EA;color:#1E7A43">已实现</span></div>
+        <div class="text-paper/60 leading-relaxed">秘密在模型上下文里 · <b class="text-paper/85">软保密</b>。挡住逐字套取 / 注入;语义套话只能防难根除。</div>
+      </div>
+      <div class="card p-4" style="border-color:rgba(255,90,60,.4)">
+        <div class="flex items-center justify-between mb-1.5"><b class="text-paper">T2 代码</b><span class="chip bg-coral/15 text-coral">近期路线</span></div>
+        <div class="text-paper/60 leading-relaxed">公式 / 算法<b class="text-paper/85">移出上下文、进服务端代码</b> · 结构性保密,套话也套不出。</div>
+      </div>
+      <div class="card p-4">
+        <div class="flex items-center justify-between mb-1.5"><b class="text-paper">T3 TEE</b><span class="chip bg-white/10 text-paper/60">中期路线</span></div>
+        <div class="text-paper/60 leading-relaxed">机密 GPU 硬件黑盒 · <b class="text-paper/85">连平台自己都看不见</b>,远程证明,trustless。</div>
+      </div>
+    </div>
+  </div>
+  <p class="lead mt-4 text-paper/45 text-[clamp(11px,1.02vw,14px)]">代码:<span class="font-mono text-paper/60">crypto.js · gate.js · guard.js · runtime.js</span> —— 四道关均已落地;保密是可分级、越做越强的能力曲线。</p>`,
+  notes:`给技术评委的<b>"证据页"</b>,承接上一页"我们保密"的承诺,把"<b>怎么保密</b>"摊开。<b>上半 · 四道关</b>:① 信封加密(库被拖走也解不开,明文只在内存);② 持币门禁(没达门槛连用都进不来);③ 服务端黑盒(内容永不下发、非流式无中间态);④ 守卫(消毒 + canary + 逐字扫描 + 出口扫描,泄漏就重生成 / 换 decoy,而且<b>攻击照样计费,有成本</b>)。<b>下半 · 分级</b>:T1 提示词 = 软保密(<b>已端到端实现</b>,坦诚语义套话只能防);T2 代码 = 把秘密移出模型上下文、结构性不可提取(近期路线);T3 TEE = 连我们自己都看不见(中期)。收口:"四道关已经在跑;保密对我们是一条<b>可分级、越做越强</b>的能力曲线,不是一句'我们很安全'。"`});
+
+// 7 — MOAT 2 LIQUIDITY
+S.push({cls:'dark', html:`
+  <div class="num-pill">护城河 ②</div>
+  <div class="kicker">护城河 ② · meme 币流动性</div>
+  <h2 class="t mt-3 text-paper max-w-[22ch]">把"AI 能力",变成可交易、有流动性的资产。</h2>
+  <div class="mt-7 grid grid-cols-[1fr_1fr] gap-7">
+    <div class="flex flex-col gap-3">
+      <div class="card p-5"><div class="font-semibold text-paper text-[clamp(14px,1.3vw,18px)]">每个 skill 自动一枚币 · supply² 联合曲线</div><div class="lead text-paper/55 mt-1 text-[clamp(12px,1.1vw,15px)]">越早买越便宜;买卖各收 10% 费 = <b>5% 平台 + 5% 创作者</b>。</div></div>
+      <div class="card p-5"><div class="font-semibold text-paper text-[clamp(14px,1.3vw,18px)]">创作者首购 + 锁仓</div><div class="lead text-paper/55 mt-1 text-[clamp(12px,1.1vw,15px)]">skin in the game,信誉可量化(V1–V5,链上持仓 + 真实调用算出)。</div></div>
+      <div class="card p-5"><div class="font-semibold text-paper text-[clamp(14px,1.3vw,18px)]">差异化:币背后是<b class="text-coral">真实可用的 IP</b></div><div class="lead text-paper/55 mt-1 text-[clamp(12px,1.1vw,15px)]">不是纯 meme —— 持币既是投机,也是"使用权"。</div></div>
+    </div>
+    <div class="card p-7 flex flex-col justify-center">
+      <div class="text-[13px] font-bold text-coral mb-1">同款机制的市场背书 · pump.fun</div>
+      <div class="stat text-paper">$800M<span class="text-coral">+</span></div>
+      <div class="lead text-paper/55 text-[clamp(12px,1.1vw,15px)]">累计手续费(联合曲线 + 自动发币机制)</div>
+      <div class="mt-5 grid grid-cols-2 gap-4">
+        <div><div class="stat text-paper text-[clamp(20px,2.4vw,34px)]">12.7M+</div><div class="text-[12px] text-paper/50 mt-1">累计发币数</div></div>
+        <div><div class="stat text-paper text-[clamp(20px,2.4vw,34px)]">20–30k</div><div class="text-[12px] text-paper/50 mt-1">每天新发币</div></div>
+      </div>
+      <div class="mt-4 text-[12px] text-paper/40">机制被验证能赚钱;我们给它装上"真实 IP + 保密"。</div>
+    </div>
+  </div>
+  <div class="mt-5 grid grid-cols-[1fr_1.05fr] gap-6">
+    <div class="card p-6 flex flex-col justify-center">
+      <div class="text-[13px] font-bold text-coral mb-3">supply² 联合曲线 · 计价公式</div>
+      <div class="space-y-3">
+        <div class="rounded-xl bg-white/[.04] px-4 py-3"><span class="text-paper/55 text-[13px]">边际单价</span><div class="font-mono text-[clamp(15px,1.6vw,22px)] font-semibold text-paper mt-0.5">price(s) = k · s²</div></div>
+        <div class="rounded-xl bg-white/[.04] px-4 py-3"><span class="text-paper/55 text-[13px]">买 a → b 花费(积分)</span><div class="font-mono text-[clamp(15px,1.6vw,22px)] font-semibold text-paper mt-0.5">cost = k · (b³ − a³) / 3</div></div>
+      </div>
+      <p class="lead text-paper/50 text-[clamp(11px,1.05vw,14px)] mt-3">k 为平台固定斜率;买卖各 10% 费(5/5)。储备恒等于 0→supply 的积分,任意卖出都兑付得起,<b class="text-paper/70">无往返套利</b>。</p>
+    </div>
+    <div class="card p-5 flex flex-col">
+      <div class="text-[13px] font-bold text-coral mb-1">价格曲线:越往后买越贵(凸曲线)</div>
+      <svg viewBox="0 0 420 220" class="mt-1 w-full" preserveAspectRatio="xMidYMid meet">
+        <line x1="46" y1="190" x2="406" y2="190" stroke="rgba(255,255,255,.25)" stroke-width="1.2"/>
+        <line x1="46" y1="16" x2="46" y2="190" stroke="rgba(255,255,255,.25)" stroke-width="1.2"/>
+        <polygon points="46,190 81.4,188.3 116.8,183.1 152.2,174.5 187.6,162.5 223,147 258.4,128.1 293.8,105.7 329.2,79.9 364.6,50.7 400,18 400,190" fill="rgba(255,90,60,.14)"/>
+        <polyline points="46,190 81.4,188.3 116.8,183.1 152.2,174.5 187.6,162.5 223,147 258.4,128.1 293.8,105.7 329.2,79.9 364.6,50.7 400,18" fill="none" stroke="#FF5A3C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="116.8" cy="183.1" r="3.4" fill="#FF5A3C"/><circle cx="400" cy="18" r="3.4" fill="#FF5A3C"/>
+        <text x="120" y="178" fill="rgba(255,255,255,.55)" font-size="11" font-family="Space Grotesk">早期 · 便宜</text>
+        <text x="300" y="34" fill="#FF5A3C" font-size="11" font-family="Space Grotesk">越晚 · 越贵</text>
+        <text x="360" y="206" fill="rgba(255,255,255,.45)" font-size="11" font-family="Space Grotesk">供应量 →</text>
+        <text x="10" y="24" fill="rgba(255,255,255,.45)" font-size="11" font-family="Space Grotesk">单价 ↑</text>
+      </svg>
+      <div class="mt-auto text-[12px] text-paper/45">早买的人成本更低 → 自然激励"发现 + 早期支持好 skill"。</div>
+    </div>
+  </div>`,
+  notes:`第二条护城河,讲"流动性"。先说机制:每个 skill 一枚币、联合曲线越早越便宜、买卖 5/5 分成、创作者首购锁仓有信誉。<b>右边是杀手锏数字</b>:pump.fun 用同一套机制赚了 8 亿手续费、发了一千两百万币 —— "这套机制能不能赚钱,市场已经替我们证明了。" 然后落差异:"<b>他们的币背后是空气,我们的币背后是一个真实能用、且别人偷不走的 AI skill。</b>持币既是投机、也是使用权。" 这页是把"投机性"翻译成"流动性资产"的关键。`});
+
+// 7b — TOKEN MECHANICS / SHARED-INTEREST FLYWHEEL
+S.push({cls:'', html:`
+  <div class="kicker">代币机制 · 利益共享飞轮</div>
+  <h2 class="t mt-3 max-w-[24ch]">一枚币,把所有人绑成<span class="text-coral">利益共同体</span>。</h2>
+  <div class="mt-7 grid grid-cols-3 gap-5">
+    <div class="card p-6 flex flex-col">
+      <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-[15px] bg-ink/[.06] text-ink">01</div>
+      <div class="font-semibold mt-3 text-[clamp(15px,1.4vw,19px)]">用 HTX 买入 meme 币</div>
+      <div class="lead mt-1 text-[clamp(12.5px,1.15vw,15.5px)]">持币即<b class="text-ink">解锁使用权</b> —— 想用这个 skill,先成为它的持有者。</div>
+    </div>
+    <div class="card p-6 flex flex-col">
+      <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-[15px] bg-ink/[.06] text-ink">02</div>
+      <div class="font-semibold mt-3 text-[clamp(15px,1.4vw,19px)]">调用付 token 费</div>
+      <div class="lead mt-1 text-[clamp(12.5px,1.15vw,15.5px)]"><b class="text-ink">大模型成本 + 平台附加费</b>,以 USDT 实时结算每一次调用。</div>
+    </div>
+    <div class="card p-6 flex flex-col" style="border-color:rgba(255,90,60,.45)">
+      <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-[15px]" style="background:rgba(255,90,60,.14);color:#FF5A3C">03</div>
+      <div class="font-semibold mt-3 text-[clamp(15px,1.4vw,19px)]">附加费 = skill 收入</div>
+      <div class="lead mt-1 text-[clamp(12.5px,1.15vw,15.5px)]">这笔附加费(USDT 计价)按持币比例,<b class="text-coral">分配给所有持有者</b>。</div>
+    </div>
+  </div>
+  <div class="mt-6 grid grid-cols-[1.15fr_1fr] gap-6">
+    <div class="card p-6">
+      <div class="text-[13px] font-bold text-coral mb-3">持有者的三重身份 —— 利益完全对齐</div>
+      <div class="space-y-2.5 text-[clamp(13px,1.25vw,16.5px)]">
+        <div class="flex gap-3 items-start"><span class="chip bg-ink/5 text-ink shrink-0">使用者</span><span class="text-muted">持币解锁,真正在用这个 skill。</span></div>
+        <div class="flex gap-3 items-start"><span class="chip bg-ink/5 text-ink shrink-0">拥有者</span><span class="text-muted">分走 skill 的真实收入 —— 用得越多,分得越多。</span></div>
+        <div class="flex gap-3 items-start"><span class="chip bg-coral-50 text-coral shrink-0">推广人</span><span class="text-muted">skill 越火 → 调用越多、币越值钱 → 自发拉人来用。</span></div>
+      </div>
+    </div>
+    <div class="card p-6 flex flex-col justify-center" style="background:rgba(255,90,60,.08);border-color:rgba(255,90,60,.35)">
+      <div class="text-[clamp(15px,1.6vw,22px)] font-semibold">人人都是<b class="text-coral">利益共享者</b> → 自发使用 + 自发推广。</div>
+      <div class="lead mt-2 text-[clamp(12.5px,1.15vw,15.5px)]">不靠砸钱买增长:每个买家天然有动力把 skill 推火 —— 这是写进代币里的<b class="text-ink">内生增长飞轮</b>。</div>
+    </div>
+  </div>`,
+  notes:`这页讲<b>代币机制</b>,也是把"meme 币"升维成"利益共同体"的关键。三步走:① 用 HTX 买币 = <b>解锁使用权</b>,想用先持有;② 每次调用付 token 费 = <b>大模型成本 + 平台附加费</b>,USDT 实时结算;③ <b>附加费就是 skill 的真实收入,按持币比例分给所有持有者</b>。然后点出最重要的认知 —— <b>持有者一个人身兼三重身份</b>:使用者(在用)、拥有者(分钱)、推广人(币涨就有动力拉人)。收口:"<b>在 SkillAsset,买币的人不是赌一把就走的散户,而是和这个 skill 绑死的利益共同体 —— 他们会自己把它推火。增长是写进代币里的。</b>"`});
+
+// 8 — WHY TRON/HTX
+S.push({cls:'', html:`
+  <div class="kicker">为什么是 TRON · HTX</div>
+  <h2 class="t mt-3 max-w-[24ch]">不是随便选条链 —— 这是唯一能跑通的地方。</h2>
+  <div class="mt-8 grid flex-1 grid-cols-3 gap-5">
+    <div class="card p-6 flex flex-col"><div class="stat text-coral text-[clamp(26px,3vw,44px)]">~75%</div><div class="font-semibold mt-2 text-[clamp(14px,1.3vw,18px)]">真实 USDT 结算在 TRON</div><div class="lead mt-1 text-[clamp(12px,1.1vw,15px)]">2025 约 $7.9 万亿 USDT 转账;站内计费用 USDT,要去钱在的地方。</div></div>
+    <div class="card p-6 flex flex-col"><div class="stat text-coral text-[clamp(26px,3vw,44px)]">$0.1–0.5</div><div class="font-semibold mt-2 text-[clamp(14px,1.3vw,18px)]">单笔费用低且<b>可预测</b></div><div class="lead mt-1 text-[clamp(12px,1.1vw,15px)]">能量/带宽模型,不是 gas 拍卖。按次 LLM 微支付才成立。</div></div>
+    <div class="card p-6 flex flex-col"><div class="stat text-coral text-[clamp(26px,3vw,44px)]">~45M</div><div class="font-semibold mt-2 text-[clamp(14px,1.3vw,18px)]">HTX 用户做分发与流动性</div><div class="lead mt-1 text-[clamp(12px,1.1vw,15px)]">顶级 CEX、160+ 国;TRON 3.15 亿账户,偏新兴市场支付人群。</div></div>
+  </div>
+  <p class="lead mt-5 text-[clamp(12px,1.1vw,15px)]">把 HTX 当作<b class="text-ink">分发与流动性伙伴</b> —— 用户、稳定币、低费用三者齐备,别的链给不齐。</p>`,
+  notes:`回应"为什么这条链"。核心论点:<b>按次 LLM 微支付,只有在低且可预测费用 + USDT 真流动的链上才跑得通</b>。三个数:USDT 75% 在 TRON、单笔 1 毛到 5 毛且可预测、HTX 四千五百万用户做分发。一句收口:"我们不是为了拿黑客松名次选 TRON,是因为<b>用户、稳定币、低费用三件套,只有这里齐了</b>。" 注:如果评委问 HTX 治理/透明度,大方答"我们把它定位成分发和流动性伙伴,不依赖它的排名"。`});
+
+// 9 — DEMO
+S.push({cls:'dark grain', html:`
+  <div class="kicker">现场 Demo</div>
+  <h2 class="t mt-3 text-paper max-w-[20ch]">不是 PPT —— 现在就能跑给你看。</h2>
+  <div class="mt-7 grid flex-1 grid-cols-[1.1fr_1fr] gap-7">
+    <div class="card p-7 flex flex-col">
+      <div class="text-[13px] font-bold text-coral mb-3">60 秒端到端演示路径</div>
+      <ul class="dl text-[clamp(13px,1.3vw,17px)] leading-relaxed">
+        <li>上传一个 skill → <b>自动在链上发币</b>(TronLink 签名)</li>
+        <li>用另一个钱包<b>买币达门槛 → 解锁</b></li>
+        <li>进 AI 对话,<b>黑盒调用</b>该 skill(内容看不到)</li>
+        <li>问"<b>根据我钱包的真实持仓给建议</b>" → AI 直接读链上钱包 + 拉 HTX 行情 → 出图表</li>
+      </ul>
+    </div>
+    <div class="card p-7 flex flex-col justify-center">
+      <div class="text-[13px] font-bold text-coral mb-2">两端一套代码</div>
+      <div class="text-[clamp(15px,1.5vw,21px)] font-semibold text-paper leading-snug">Web + Mac 桌面端</div>
+      <p class="lead mt-2 text-paper/60 text-[clamp(12px,1.1vw,15px)]">桌面端对齐 Cursor/Codex 的形态:左侧 skill 市集 + 对话历史,右侧黑盒对话;钱包操作经系统浏览器用真 TronLink 完成。</p>
+      <div class="mt-5 flex flex-wrap gap-2">
+        <span class="chip bg-white/8 text-paper/70">真实 Nile 测试网</span>
+        <span class="chip bg-white/8 text-paper/70">真实 USDT 计费</span>
+        <span class="chip bg-white/8 text-paper/70">AI 读链上钱包/行情</span>
+      </div>
+    </div>
+  </div>`,
+  notes:`<b>切到真机演示。</b> 这页是讲稿提纲,真正的力量在屏幕上。演示节奏:发币(让他们看到 TronLink 真签名)→ 换钱包买币解锁 → 黑盒对话(强调"我自己都看不到这个 skill 的提示词")→ 高光:<b>问 AI"按我钱包真实持仓给建议",它当场读链上余额 + 拉真实行情画图</b>。最后亮一下 Mac 桌面端。一句收:"刚才每一步都是真链上、真 USDT、真模型 —— 不是录屏。"`});
+
+// 10 — EXECUTION
+S.push({cls:'', html:`
+  <div class="kicker">完成度 · 技术执行力</div>
+  <h2 class="t mt-3 max-w-[22ch]">我们不是在卖一个想法 —— 它已经在跑。</h2>
+  <div class="mt-8 grid flex-1 grid-cols-3 gap-4 content-start">
+    ${[['12 / 12','合约测试全绿(tronbox/hardhat):曲线、费拆分、锁仓、防超卖、积分守恒'],
+       ['17 / 17','安全回归全绿:门禁 fail-closed、黑盒不泄露、充值防重放'],
+       ['~½','克隆优化(EIP-1167)实测把发币能量砍约一半'],
+       ['端到端','Nile 测试网真实跑通:发币→买卖→解锁→黑盒调用→USDT 计费'],
+       ['一套代码','Web + Mac 桌面端共享同一份前端与后端'],
+       ['AI 工具化','AI 可读链上钱包资产/历史 + HTX 实时行情,保持黑盒']
+      ].map(x=>`<div class="card p-5"><div class="stat text-coral text-[clamp(22px,2.6vw,38px)]">${x[0]}</div><div class="mt-2 text-[clamp(12px,1.15vw,15.5px)] text-ink/80 leading-snug">${x[1]}</div></div>`).join('')}
+  </div>
+  <p class="lead mt-5 text-[clamp(12px,1.1vw,15px)]">投资人看的是<b class="text-ink">能不能交付</b>。合约有测试、安全有回归、链上有真实交互、两端都已落地。</p>`,
+  notes:`执行力页 —— 直接打"PPT 创业"的脸。挑几个数字念:合约 12 个测试全绿、安全回归 17 项全绿、克隆优化把发币能量砍一半、Web 和 Mac 桌面端一套代码。一句话主旨:"<b>早期投资本质是赌团队能不能交付。这些不是承诺,是已经跑绿的测试和已经上链的交互。</b>" 这页给的是"信任",和第 9 页 demo 的"眼见为实"形成组合拳。`});
+
+// 11 — MARKET / TAM
+S.push({cls:'dark', html:`
+  <div class="kicker">市场 · TAM</div>
+  <h2 class="t mt-3 text-paper max-w-[24ch]">早期的大赛道,不是晚期的红海。</h2>
+  <div class="mt-9 grid flex-1 grid-cols-3 gap-5 content-center">
+    <div class="card p-7"><div class="text-[13px] text-coral font-bold">AI Prompt / Skill 市场</div><div class="stat text-paper mt-2">$1.8–2B</div><div class="lead text-paper/55 mt-1 text-[14px]">2025 → ~<b>$7.9B</b> (2032)。最贴我们的细分。</div></div>
+    <div class="card p-7"><div class="text-[13px] text-coral font-bold">AI Agents 市场</div><div class="stat text-paper mt-2">$7.8B</div><div class="lead text-paper/55 mt-1 text-[14px]">2025 → ~<b>$52B</b> (2030),<b>46% CAGR</b>。</div></div>
+    <div class="card p-7"><div class="text-[13px] text-coral font-bold">链上 RWA / 资产代币化</div><div class="stat text-paper mt-2">~$36B</div><div class="lead text-paper/55 mt-1 text-[14px]">2025 年链上规模(年内约 6 倍增长)。背景大势。</div></div>
+  </div>
+  <p class="lead mt-5 text-paper/45 text-[clamp(11px,1vw,14px)]">注:2030 后预测为机构牛市口径,我们用 2025 实数立论。"skill = 可代币化的生产性 IP 资产",正好坐在 AI×Token×RWA 的交点。</p>`,
+  notes:`TAM 不要堆一堆夸张数字,<b>诚实进场</b>。三层:最贴的 prompt marketplace 现在 ~20 亿、AI agents 78 亿、RWA 360 亿背景。主张不是"市场巨大",而是"<b>我们在一个高速增长的早期类目里,不是挤进一个饱和市场</b>"。明确说一句"2030 后的预测是机构牛市口径,我们用 2025 实数立论" —— 这种诚实反而加分,投资人最烦吹 TAM。`});
+
+// 12 — BUSINESS MODEL
+S.push({cls:'', html:`
+  <div class="kicker">商业模式</div>
+  <h2 class="t mt-3 max-w-[22ch]">两条收入线,随网络规模复利。</h2>
+  <div class="mt-8 grid flex-1 grid-cols-2 gap-6">
+    <div class="card p-7 flex flex-col">
+      <div class="chip bg-coral-50 text-coral self-start mb-3">① 链上交易费</div>
+      <div class="text-[clamp(15px,1.5vw,20px)] font-semibold">每笔买/卖收 <b class="text-coral">5%</b> 平台费</div>
+      <p class="lead mt-2 text-[clamp(13px,1.2vw,16px)]">与 pump.fun 同型的费收入模型 —— 而它累计赚了 <b>$800M+</b>。随发币数 × 交易量增长。</p>
+    </div>
+    <div class="card p-7 flex flex-col">
+      <div class="chip bg-ink/5 text-ink self-start mb-3">② LLM 调用费</div>
+      <div class="text-[clamp(15px,1.5vw,20px)] font-semibold">预付 USDT,按真实成本 + <b class="text-coral">markup</b> 计费</div>
+      <p class="lead mt-2 text-[clamp(13px,1.2vw,16px)]">reserve→settle 原子计费,旱涝保收。随每个 skill 的真实使用量增长。</p>
+    </div>
+  </div>
+  <div class="mt-5 card p-5"><div class="text-[13px] text-muted">增长引擎 = <b class="text-ink">skill 数</b> × <b class="text-ink">交易量</b> × <b class="text-ink">调用量</b> —— 飞轮的每一圈都同时放大这三个乘数。</div></div>`,
+  notes:`商业模式要简单清楚。两条线:① 链上交易抽 5%(和 pump.fun 一个模型,而那是个 8 亿美金的收入证明);② 每次 AI 调用在真实 LLM 成本上加价,用预付 USDT 扣,旱涝保收。关键句:"<b>收入 = skill 数 × 交易量 × 调用量,而我们的飞轮每转一圈,这三个乘数一起涨。</b>" 不谈具体财务预测(早期别编),谈结构。`});
+
+// 12b — NOT A CASINO / TOKEN DESIGN
+S.push({cls:'dark', html:`
+  <div class="kicker">机制健壮性 · 反赌场</div>
+  <h2 class="t mt-3 text-paper max-w-[24ch]">为什么这不是一个 memecoin 赌场。</h2>
+  <div class="mt-7 grid grid-cols-2 gap-6">
+    <div class="card p-6 flex flex-col">
+      <div class="text-[13px] font-bold text-coral mb-3">反 rug · 公平发射(已实现)</div>
+      <ul class="dl text-[clamp(12px,1.2vw,15.5px)] leading-relaxed text-paper/85">
+        <li><b>无团队预留、无预售</b> —— 公平发射</li>
+        <li>储备恒 = 曲线积分 → <b>任何卖出都兑付得起,无往返套利</b></li>
+        <li>创作者<b>首购 + 锁仓</b>,跑不掉(skin in the game)</li>
+        <li>币背后是<b>真实可用、保密的 IP</b>,有使用价值锚,不是纯空气</li>
+      </ul>
+    </div>
+    <div class="card p-6 flex flex-col" style="border-color:rgba(255,90,60,.4)">
+      <div class="text-[13px] font-bold text-coral mb-3">把"使用"和"投机"解耦(设计原则 + 路线)</div>
+      <ul class="dl text-[clamp(12px,1.2vw,15.5px)] leading-relaxed text-paper/85">
+        <li><b>现状</b>:持币解锁(像会员)+ 调用按 USDT 计费</li>
+        <li><b>路线</b>:加<b>直接 USDT 付费</b>使用通道 —— 想用的人<b>不必持币、不必赌</b></li>
+        <li>持币回归<b>分成 / 治理 / 早鸟折扣</b>层</li>
+        <li>目标:<b>真实使用需求</b>支撑币的底层价值,而非纯情绪</li>
+      </ul>
+    </div>
+  </div>
+  <div class="mt-5 grid grid-cols-3 gap-3 text-[clamp(11px,1.05vw,14px)]">
+    <div class="card p-4"><b class="text-coral">合规</b><br><span class="text-paper/60">发行结构 / 辖区先行评估;不碰证券化承诺、不做收益保证。</span></div>
+    <div class="card p-4"><b class="text-coral">上手门槛</b><br><span class="text-paper/60">嵌入式钱包 + 法币入口,让非 crypto 创作者也能用。</span></div>
+    <div class="card p-4"><b class="text-coral">保密边界</b><br><span class="text-paper/60">对买家黑盒;对模型供应商走零留存,路线上 TEE。</span></div>
+  </div>`,
+  notes:`这是<b>主动拆雷页</b> —— 投资人心里一定在想"这不就是赌场吗",你要先替他问、再答掉。<b>左边:反 rug 的硬机制(都已在合约里)</b>:无团队预留、无预售、储备恒等于积分(卖出永远兑付得起、无套利)、创作者首购锁仓跑不了、币背后有真实保密 IP。<b>右边:最关键的认知升级 —— 把"用"和"赌"解耦</b>:现状是持币解锁,但路线上会加"直接 USDT 付费"通道,让真正想用的人不必承担币价风险;持币留给愿意做早期支持/分成/治理的人。底部三块把合规、上手门槛、保密边界(第三方模型)主动认掉。收口:"<b>我们不靠'下一个人接盘'赚钱,靠真实使用赚钱 —— 这是和纯 launchpad 的根本区别。</b>"`});
+
+// 13a — TWO COMPARABLES (positioning)
+S.push({cls:'', html:`
+  <div class="kicker">我们对标谁</div>
+  <h2 class="t mt-3 max-w-[24ch]">我们站在两个大赛道的<span class="text-coral">交叉点</span>上。</h2>
+  <div class="mt-7 grid flex-1 grid-cols-2 gap-6">
+    <div class="card p-7 flex flex-col">
+      <div class="chip bg-coral-50 text-coral self-start mb-3">对标 ① · 发币 launchpad</div>
+      <div class="text-[clamp(17px,1.8vw,26px)] font-semibold">pump.fun</div>
+      <div class="mt-4 text-[13px] font-bold text-coral">我们的优势</div>
+      <ul class="dl mt-1 text-[clamp(12px,1.2vw,15.5px)] leading-relaxed">
+        <li>币背后是<b>真实可用、且保密的 IP</b>,不是纯 meme</li>
+        <li>持币 = <b>使用权</b>,有内在价值锚,不只靠情绪</li>
+        <li>同样的曲线机制 + 5% 创作者分成</li>
+      </ul>
+      <div class="mt-4 text-[13px] font-bold text-coral">市场潜力</div>
+      <p class="lead text-[clamp(12px,1.15vw,15px)] mt-1">launchpad 已验证:<b class="text-ink">$800M+</b> 手续费、每天 2–3 万新币。"IP-backed 发币"是差异化新品类,能吸引"想要真实价值"的资金。</p>
+    </div>
+    <div class="card p-7 flex flex-col">
+      <div class="chip bg-ink/5 text-ink self-start mb-3">对标 ② · AI 对话 / 生产力工具</div>
+      <div class="text-[clamp(17px,1.8vw,26px)] font-semibold">Cursor · Claude Code · Codex 类</div>
+      <div class="mt-4 text-[13px] font-bold text-coral">我们的优势</div>
+      <ul class="dl mt-1 text-[clamp(12px,1.2vw,15.5px)] leading-relaxed">
+        <li>不只是 AI 工具 —— 自带<b>可交易 skill 市场 + 创作者经济</b></li>
+        <li>skill 可<b>买卖、持币解锁、按调用计费</b></li>
+        <li>已有对齐 Cursor 形态的 Mac 桌面端</li>
+      </ul>
+      <div class="mt-4 text-[13px] font-bold text-coral">市场潜力 · 这赛道极度吸金</div>
+      <div class="mt-2 grid grid-cols-3 gap-2 text-center">
+        <div class="rounded-lg bg-ink/[.04] px-2 py-2"><div class="font-semibold text-[clamp(14px,1.5vw,20px)]">~$29B</div><div class="text-[10.5px] text-muted leading-tight mt-0.5">Cursor 估值<br>ARR ~$2B(2026)</div></div>
+        <div class="rounded-lg bg-ink/[.04] px-2 py-2"><div class="font-semibold text-[clamp(14px,1.5vw,20px)]">&gt;$2.5B</div><div class="text-[10.5px] text-muted leading-tight mt-0.5">Claude Code<br>年化营收(2026)</div></div>
+        <div class="rounded-lg bg-ink/[.04] px-2 py-2"><div class="font-semibold text-[clamp(14px,1.5vw,20px)]">~$20B</div><div class="text-[10.5px] text-muted leading-tight mt-0.5">OpenAI ARR<br>(Codex 含其中)</div></div>
+      </div>
+      <p class="lead text-[clamp(11px,1.05vw,14px)] mt-2">AI 应用/agent 市场 ~<b class="text-ink">$52B</b>(2030)。专业人士<b>为 AI 工具强付费</b> —— 我们 = <b class="text-coral">AI 工具 × 资产市场</b>。</p>
+    </div>
+  </div>
+  <div class="mt-5 card p-5"><div class="text-[clamp(13px,1.2vw,16px)]">一边是<b class="text-ink">金融化(launchpad)</b>,一边是 <b class="text-ink">AI 生产力工具</b> —— 两个都在爆发,SkillAsset 是它们<b class="text-coral">唯一的交集</b>。</div></div>`,
+  notes:`给投资人一个"坐标系":我们对标两个都在爆发的大赛道。<b>左边对标 pump.fun</b>(发币 launchpad)——我们的优势是币背后有真实、保密、可用的 IP,持币=使用权,不是纯投机;市场上 launchpad 已证明能赚 8 亿手续费,"有真实 IP 背书的发币"是差异化新品类。<b>右边对标 Cursor / Claude Code / Codex</b>(AI 对话/生产力工具)——我们不只是个 AI 工具,而是自带一个可交易的 skill 市场和创作者经济;这赛道极度吸金、证明专业人士为 AI 工具强付费:Cursor 已确认估值 ~$290 亿(2025/11,传 2026 将以 ~$500 亿融资)、ARR ~$20 亿;Claude Code 年化营收 >$25 亿;<b>Codex 不单列收入</b>,用 OpenAI 全公司 ARR ~$200 亿。收口:"一边金融化、一边 AI 生产力,两个大风口,<b>我们站在交集上。</b>"`});
+
+// 13b — COMPETITION TABLE
+S.push({cls:'dark', html:`
+  <div class="kicker">横向对比</div>
+  <h2 class="t mt-3 text-paper max-w-[26ch]">保密 × 可交易 —— 只有我们两样都占。</h2>
+  <div class="mt-7 card overflow-hidden" style="padding:0">
+    <table class="w-full text-left" style="border-collapse:collapse;font-size:clamp(12px,1.2vw,15.5px)">
+      <thead><tr class="text-coral" style="font-size:clamp(11px,1.05vw,13.5px)">
+        <th class="p-3 pl-5">玩家</th><th class="p-3">卖什么</th><th class="p-3">内容保密</th><th class="p-3">创作者变现</th><th class="p-3 pr-5">可交易 / 流动性</th>
+      </tr></thead>
+      <tbody class="text-paper/80">
+        ${[
+          ['PromptBase','提示词文件','✗ 明文','一次性卖,易被抄','✗'],
+          ['GPT Store','配置好的 GPT','⚠ 可被套','~$0.03/对话 · 锁平台','✗'],
+          ['Virtuals','AI agent 代币','✗ 逻辑公开','代币 + 分成','✓'],
+          ['ai16z','开源框架 + 叙事币','✗ 开源','持币','✓'],
+        ].map(r=>`<tr style="border-top:1px solid rgba(255,255,255,.08)">
+          <td class="p-3 pl-5 font-semibold text-paper">${r[0]}</td><td class="p-3">${r[1]}</td>
+          <td class="p-3">${r[2]}</td><td class="p-3">${r[3]}</td><td class="p-3 pr-5">${r[4]}</td></tr>`).join('')}
+        <tr style="border-top:2px solid rgba(255,90,60,.4);background:rgba(255,90,60,.1)">
+          <td class="p-3 pl-5 font-bold text-coral">SkillAsset</td>
+          <td class="p-3 text-paper">保密 skill + 准入币</td>
+          <td class="p-3 text-coral font-semibold">✓ 黑盒,永不下发</td>
+          <td class="p-3 text-paper">5% 交易费 + 调用费 + 首购增值</td>
+          <td class="p-3 pr-5 text-coral font-semibold">✓ 每 skill 一币(曲线)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="lead mt-5 text-paper/60 text-[clamp(12px,1.15vw,15px)]"><b class="text-paper">内容派</b>(PromptBase/GPT Store)有 IP 但明文、难交易;<b class="text-paper">代币派</b>(Virtuals/ai16z)有流动性但内容公开。<b class="text-coral">SkillAsset 是唯一把"真实 IP × 保密 × 流动性"三者合一的。</b></p>`,
+  notes:`一张表说清竞争。五个玩家、四个维度。<b>左两个(PromptBase/GPT Store)= 内容派</b>:有真实 IP,但明文、不可交易、创作者不赚钱;<b>中间两个(Virtuals/ai16z)= 代币派</b>:可交易有流动性,但内容/逻辑公开、不保密。<b>最后一行高亮的 SkillAsset,是唯一在"保密"和"可交易"两列都打勾的。</b> 收口:"别人要么有 IP 没流动性也不保密,要么有流动性但内容公开;三样合一的只有我们。"`});
+
+// 13c — DEFENSIBILITY vs STRONGER MODELS
+S.push({cls:'dark', html:`
+  <div class="kicker">最致命的追问 · 防御性</div>
+  <h2 class="t mt-3 text-paper max-w-[26ch]">基础模型变得无比强大,你不就被碾平了?</h2>
+  <div class="mt-7 grid grid-cols-3 gap-4">
+    <div class="card p-6 flex flex-col">
+      <div class="text-[12px] font-bold text-paper/45 mb-2">① 我们先认</div>
+      <div class="font-semibold text-paper text-[clamp(14px,1.35vw,18px)] mb-2">T1 提示词 skill 会被商品化</div>
+      <div class="text-paper/65 text-[clamp(12px,1.12vw,15px)] leading-relaxed">封装<b class="text-paper/85">公共知识</b>的"聪明提示词",模型一旦够强,它自己就知道最优解 —— 这类供给<b class="text-paper/85">本就该被淘汰</b>。不回避。</div>
+    </div>
+    <div class="card p-6 flex flex-col" style="border-color:rgba(255,90,60,.4)">
+      <div class="text-[12px] font-bold text-coral mb-2">② 但价值在反向升值</div>
+      <div class="font-semibold text-paper text-[clamp(14px,1.35vw,18px)] mb-2">智能 ≠ 信息</div>
+      <div class="text-paper/65 text-[clamp(12px,1.12vw,15px)] leading-relaxed">模型再强,也<b class="text-paper/85">不知道你没喂它的私人知识</b>。模型越强 → <b class="text-coral">私人知识越稀缺、保密越值钱、确权与变现越关键</b>。它是更好的引擎,谁的私有燃料稀缺谁就更值钱。</div>
+    </div>
+    <div class="card p-6 flex flex-col">
+      <div class="text-[12px] font-bold text-paper/45 mb-2">③ 所以我们是"补",不是"对手"</div>
+      <div class="font-semibold text-paper text-[clamp(14px,1.35vw,18px)] mb-2">更强的模型 = 我们的引擎</div>
+      <div class="text-paper/65 text-[clamp(12px,1.12vw,15px)] leading-relaxed">SkillAsset <b class="text-paper/85">模型无关</b>,skill 跑在当下最强的模型上。我们不赌"最强的脑子",赌<b class="text-coral">"让私人知识变成资产的轨道"</b> —— 保护 / 确权 / 定价 / 交易,<b class="text-paper/85">与模型能力正交</b>。</div>
+    </div>
+  </div>
+  <div class="mt-5 card p-5" style="background:rgba(255,90,60,.08);border-color:rgba(255,90,60,.32)">
+    <div class="text-[clamp(13px,1.25vw,16.5px)] text-paper"><b class="text-coral">不画大饼的代价:</b>这道题也定了我们的优先级 —— 重心必须从 T1 提示词,推到<b class="text-paper">私有数据 / 代码 skill(T2)+ TEE(T3)</b>。能扛住强模型的,正是"私人知识 + 结构性保密"那一档。<span class="text-paper/55">(见下页路线图)</span></div>
+  </div>`,
+  notes:`<b>VC 必问的 boss 题,主动接。</b>三拍:① <b>先认</b> —— 封装公共知识的提示词 skill 会被强模型商品化,这类供给本就该淘汰,不回避(认怂反而可信)。② <b>但价值反向升值</b>,金句:"<b>智能不等于信息。模型再聪明,也不知道它没被喂过的东西。</b>" 模型越强,私人知识越稀缺、保密越值钱、确权变现越关键。③ <b>我们是补不是对手</b> —— SkillAsset 模型无关,更强的模型是我们的引擎;不赌拥有最强的脑子,赌"让私人知识变成资产的轨道",与模型能力正交。最后那条 coral 横幅是<b>主动泼自己冷水</b>:承认重心要从 T1 推到私有数据 / 代码 skill + TEE,紧接着翻到路线图把这句兑现。收口:"<b>更强的模型不会杀死我们,它杀死的是我们本来就想淘汰的低质供给。</b>"`});
+
+// 14 — ROADMAP
+S.push({cls:'', html:`
+  <div class="kicker">路线图</div>
+  <h2 class="t mt-3">从黑盒提示词,到可组合的保密 AI 资产网络。</h2>
+  <div class="mt-9 grid flex-1 grid-cols-3 gap-5 content-center">
+    <div class="card p-6 flex flex-col"><div class="chip bg-coral-50 text-coral self-start mb-3">现在 · 已交付</div>
+      <ul class="dl text-[clamp(13px,1.2vw,16px)] leading-relaxed"><li>黑盒提示词 skill</li><li>自动发币 + 持币门禁</li><li>Nile 端到端 + Web/桌面端</li></ul></div>
+    <div class="card p-6 flex flex-col"><div class="chip bg-ink/5 text-ink self-start mb-3">下一步 · 3–6 月</div>
+      <ul class="dl text-[clamp(13px,1.2vw,16px)] leading-relaxed"><li><b>代码 / TEE skill</b>:保密等级再上一档</li><li>克隆合约 + 主网上线</li><li>持币人分红 v2</li></ul></div>
+    <div class="card p-6 flex flex-col"><div class="chip bg-ink/5 text-ink self-start mb-3">远期</div>
+      <ul class="dl text-[clamp(13px,1.2vw,16px)] leading-relaxed"><li>机密计算(TEE)硬件黑盒</li><li>skill 组合 / 编排市场</li><li>多链 + 更多 CEX 分发</li></ul></div>
+  </div>
+  <p class="lead mt-5 text-[clamp(12px,1.1vw,15px)]">保密分级(T1 提示词 → T2 代码管道 → T3 TEE)既是技术路线,也是<b class="text-ink">定价与信誉的分层卖点</b>。</p>`,
+  notes:`路线图讲"方向感",别堆功能。三段:现在已交付(黑盒提示词、自动发币、端到端);下一步 3-6 个月(<b>代码/TEE skill 把保密做强、克隆合约上主网、持币人分红</b>);远期(硬件 TEE、skill 编排、多链)。点一个聪明的设计:"保密分级 T1/T2/T3 不只是技术,它<b>本身就是定价分层</b> —— 保密等级越高,币越值钱、抽成越高。" 让投资人看到技术和商业是咬合的。`});
+
+// 15 — TEAM + ASK
+S.push({cls:'dark', html:`
+  <div class="kicker">团队 · 牵引 · 融资</div>
+  <h2 class="t mt-3 text-paper">我们是谁、跑到哪了、拿钱做什么。</h2>
+  <div class="mt-7 grid flex-1 grid-cols-3 gap-5">
+    <div class="card p-6 flex flex-col">
+      <div class="text-[13px] font-bold text-coral mb-3">团队 <span class="text-paper/40 font-normal">【填】</span></div>
+      <ul class="dl text-[clamp(12px,1.2vw,15px)] leading-relaxed text-paper/85">
+        <li>【创始人 / 角色 + 一句"为什么是我们"】</li>
+        <li>【全栈 + 合约 + AI 能力证据:本项目端到端交付即证据】</li>
+        <li>【相关经验 / 过往作品 / 顾问】</li>
+      </ul>
+    </div>
+    <div class="card p-6 flex flex-col" style="border-color:rgba(255,90,60,.4)">
+      <div class="text-[13px] font-bold text-coral mb-3">牵引(最重要)<span class="text-paper/40 font-normal">【填真实数】</span></div>
+      <ul class="dl text-[clamp(12px,1.2vw,15px)] leading-relaxed text-paper/85">
+        <li>【上线 skill 数 / 创作者数】</li>
+        <li>【买家数 / 真实调用次数 / USDT 调用额】</li>
+        <li>【复用率 / 留存,或 N 个种子创作者意向(LOI)】</li>
+      </ul>
+      <div class="mt-auto pt-3 text-[12px] text-paper/45">还没有就给"承诺指标 + 时间表"</div>
+    </div>
+    <div class="card p-6 flex flex-col">
+      <div class="text-[13px] font-bold text-coral mb-3">Ask <span class="text-paper/40 font-normal">【填】</span></div>
+      <div class="stat text-paper text-[clamp(20px,2.6vw,36px)]">$【金额】</div>
+      <div class="lead text-paper/55 mt-1 text-[13px]">种子轮 · ~18 个月跑道</div>
+      <ul class="dl mt-2 text-[clamp(12px,1.15vw,15px)] leading-relaxed text-paper/85">
+        <li>【主网 + 安全审计 + T2/TEE】</li>
+        <li>【冷启动:首批创作者激励】</li>
+        <li>【达到:N skill / N 买家 / $N 调用额】</li>
+      </ul>
+    </div>
+  </div>
+  <p class="lead mt-4 text-paper/45 text-[12px]">投资人决策三件套:<b class="text-paper/70">团队能交付 + 真实牵引 + 钱对应里程碑</b>。牵引哪怕小,只要真实、有留存,就远胜"愿景词"。</p>`,
+  notes:`这页是投资人的<b>决策三件套</b>,以前缺了"牵引"这一列,现在补上。三块都【待你填真实信息】。① <b>团队</b>:写"为什么是我们"+证据(端到端跑通本身就是证据)。② <b>牵引(最关键、也最缺)</b>:填真实数 —— 上线 skill 数、创作者数、买家数、真实调用次数、USDT 调用额、复用/留存;没有就给"N 个种子创作者意向 + 承诺指标 + 时间表"。③ <b>Ask</b>:金额对应里程碑,讲清这笔钱把指标推到哪。一句:"<b>17 个测试证明我们能造;牵引数据才证明有人要 —— 这页要让评委看到后者。</b>"`});
+
+// 16 — CLOSING
+S.push({cls:'dark grain', html:`
+  <div class="flex items-center gap-3 text-paper">${LOGO}<span class="text-[18px] font-bold tracking-tight">SkillAsset</span></div>
+  <div class="flex flex-1 flex-col justify-center">
+    <h1 class="t max-w-[20ch] text-paper">四件事都成立了 —— 只差有人站到交叉点上。</h1>
+    <ul class="dl mt-7 max-w-[60ch] text-[clamp(14px,1.4vw,19px)] leading-relaxed text-paper/80">
+      <li>pump.fun 证明了"自动发币 + 联合曲线"能赚 <b class="text-coral">$800M+</b>;</li>
+      <li>GPT Store / PromptBase 证明 skill 供给海量,却<b>明文泄露、不赚钱</b>;</li>
+      <li>保密计算 <b>2025 已可落地</b>;</li>
+      <li>真实 USDT <b>~75% 在 TRON</b> 低成本流动。</li>
+    </ul>
+    <p class="lead mt-7 text-[clamp(16px,1.7vw,24px)] text-paper font-semibold">SkillAsset,就是那个交叉点。</p>
+  </div>
+  <div class="text-paper/45 text-[13px]">谢谢 · 现在可以现场演示任何一步 / 回答任何问题</div>`,
+  notes:`收尾,把开场的钩子合上。<b>四句排比,一句比一句重</b>:pump.fun 赚了八亿、供给海量却漏 IP 不赚钱、保密计算成熟了、USDT 在 TRON 流动。停顿。最后一句重锤,慢:"<b>SkillAsset,就是那个交叉点。</b>" 然后开放:"现在我可以现场跑任何一步、回答任何问题。" 把控制权交给问答,通常最好的 deal 是在 Q&A 里谈成的。`});
+
+/* ---------- vertical scroll render ---------- */
+const page=document.getElementById('page');
+S.forEach((s,idx)=>{
+  const sec=document.createElement('section');
+  sec.className='vslide '+(s.cls||'');
+  sec.innerHTML='<div class="vwrap">'+s.html+'</div>'+
+    '<div class="vnotes"><div class="vnotes-h">讲稿 · 第 '+(idx+1)+' 节 / '+S.length+'</div>'+(s.notes||'')+'</div>';
+  page.appendChild(sec);
+});
+const prog=document.getElementById('prog');
+function onScroll(){ const h=document.documentElement; const max=h.scrollHeight-h.clientHeight; prog.style.width=(max>0?(h.scrollTop/max*100):0)+'%'; }
+window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+</script>
+</body>
+</html>
